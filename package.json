@@ -1,6 +1,6 @@
 {
   "name": "vercel-deploy-nogit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deploy a private repository on the Vercel Hobby plan: runs vercel deploy without git metadata, so Vercel does not block it on the commit author.",
   "keywords": [
     "vercel",
