@@ -1,6 +1,13 @@
 # vercel-deploy-nogit
 
-Run `vercel deploy` without attaching git metadata.
+Keep your repository private and still deploy it on Vercel's free Hobby plan.
+
+On Hobby, Vercel blocks deployments of private repositories it cannot match to
+you: a repository owned by a GitHub organisation, or commits authored by anyone
+other than the account owner. The usual way out is the Pro plan, per seat, per
+month. This package deploys from the Vercel CLI without attaching git metadata,
+so the deployment is an ordinary CLI upload: the repository stays private, it
+never needs to be connected to Vercel, and the free plan accepts it.
 
 ```bash
 npm i -D vercel-deploy-nogit
@@ -23,36 +30,41 @@ Vercel refuses the deployment and tells you:
 > to create deployments for this project.
 
 You get this when the Vercel CLI can read a git repository but Vercel cannot
-match the commit author to a user with deploy rights on the project. Common
-causes: the Vercel account has no git provider connected, the project is not
-connected to the repository, or commits are authored by somebody who is not a
-member of the Vercel team.
+match the commit author to a user with deploy rights on the project. On the
+Hobby plan that is the normal state of a private repository that belongs to an
+organisation, or that other people commit to, because Hobby only builds
+private repositories its one owner commits to. The other common causes: the
+Vercel account has no git provider connected, or the project is not connected
+to the repository.
 
 The failure is badly disguised. `vercel ls` shows the deployment as `UNKNOWN`
 with a zero millisecond build, and no build logs, so it reads like a stuck
 queue or a broken build. The real reason appears only in the deployment's API
 response, as `state: BLOCKED` with an `errorMessage`.
 
-## Read this before using it
+## Who it is for
 
-**The proper fix is to connect the repository to Vercel** and make sure the
-commit author is a team member with deploy rights. That also gives you push to
-deploy, which this package does not. Do that if you can.
+- **A private repository on the free plan.** Organisation-owned repositories,
+  repositories with collaborators, client work you cannot make public. You keep
+  the code private and pay nothing.
+- **A repository you cannot or will not connect to Vercel.** A personal account
+  that will never be linked to the committer, a one off deploy from a machine
+  that is not the usual one, CI that deploys with a token.
 
-This package is for when you cannot, at least not today: an organisation owned
-repository on a plan that does not allow connecting one, a personal account
-that will never be linked to the committer, a one off deploy from a machine
-that is not the usual one.
+If you can connect the repository and every committer is on the Vercel team,
+do that instead: it also gives you push to deploy and preview URLs per branch,
+which this package does not.
 
 **What it costs you:** deployments made this way carry no commit information, so
-the Vercel dashboard will not show the branch, the message or the author. If you
-rely on that, this is the wrong tool.
+the Vercel dashboard will not show the branch, the message or the author. You
+deploy with a command (`npm run deploy`, or a CI step) instead of on push.
 
 **What it is not:** this is not a way around authentication or authorisation.
 The deploy still needs a valid Vercel token with rights to the project, and it
 fails without one. Deploying a directory that is not a git repository is
 ordinary supported Vercel behaviour; this makes an existing directory look like
-one for the length of a single command.
+one for the length of a single command. Hobby's own terms still apply (it is
+for personal, non-commercial projects).
 
 ## Usage
 
